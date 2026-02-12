@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Performance Predictor</title>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --card-bg: #020617;
+        --accent: #38bdf8;
+        --accent-soft: rgba(56, 189, 248, 0.15);
+        --accent-strong: rgba(56, 189, 248, 0.35);
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --error: #f97373;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        min-height: 100vh;
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        background: radial-gradient(
+          circle at top,
+          #1e293b 0,
+          #020617 45%,
+          #020617 100%
+        );
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1rem;
+      }
+
+      .shell {
+        max-width: 960px;
+        width: 100%;
+      }
+
+      .card {
+        background: linear-gradient(
+          145deg,
+          rgba(15, 23, 42, 0.98),
+          rgba(2, 6, 23, 0.98)
+        );
+        border-radius: 1.5rem;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        box-shadow:
+          0 22px 45px rgba(15, 23, 42, 0.9),
+          0 0 0 1px rgba(15, 23, 42, 0.6);
+        padding: 2.25rem 2rem 2rem;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .card::before {
+        content: "";
+        position: absolute;
+        inset: -40%;
+        background:
+          radial-gradient(
+            circle at 0% 0%,
+            rgba(56, 189, 248, 0.08),
+            transparent 60%
+          ),
+          radial-gradient(
+            circle at 100% 100%,
+            rgba(59, 130, 246, 0.08),
+            transparent 60%
+          );
+        opacity: 0.9;
+        pointer-events: none;
+      }
+
+      .card-inner {
+        position: relative;
+        z-index: 1;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.25rem 0.7rem;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.5);
+        background-color: rgba(15, 23, 42, 0.85);
+        color: var(--muted);
+        font-size: 0.75rem;
+        margin-bottom: 1rem;
+      }
+
+      .pill-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: radial-gradient(circle at 30% 30%, #e5e7eb, #38bdf8);
+        box-shadow: 0 0 10px rgba(56, 189, 248, 0.9);
+      }
+
+      .header-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 2rem;
+      }
+
+      .title-block h1 {
+        font-size: clamp(1.8rem, 3vw, 2.1rem);
+        letter-spacing: 0.02em;
+        margin-bottom: 0.4rem;
+      }
+
+      .title-block p {
+        font-size: 0.9rem;
+        color: var(--muted);
+        max-width: 26rem;
+      }
+
+      .badge-block {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.35rem;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      .badge {
+        padding: 0.25rem 0.7rem;
+        border-radius: 999px;
+        background-color: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.6);
+      }
+
+      .badge span {
+        color: var(--accent);
+        font-weight: 500;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2.2fr);
+        gap: 1.75rem;
+      }
+
+      @media (max-width: 880px) {
+        .card {
+          padding: 1.75rem 1.5rem 1.5rem;
+        }
+
+        .layout {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .badge-block {
+          align-items: flex-start;
+        }
+      }
+
+      @media (max-width: 640px) {
+        body {
+          padding: 1.5rem 0.75rem;
+        }
+
+        .card {
+          border-radius: 1.25rem;
+        }
+      }
+
+      form {
+        background: radial-gradient(
+          circle at top left,
+          rgba(56, 189, 248, 0.08),
+          transparent 55%
+        );
+        border-radius: 1.2rem;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        padding: 1.4rem 1.3rem 1.3rem;
+        backdrop-filter: blur(16px);
+      }
+
+      .field-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+      }
+
+      @media (max-width: 640px) {
+        .field-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+
+      label {
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      label span {
+        color: var(--accent);
+      }
+
+      input[type="number"] {
+        border-radius: 0.75rem;
+        border: 1px solid rgba(148, 163, 184, 0.45);
+        background-color: rgba(15, 23, 42, 0.9);
+        color: var(--text);
+        padding: 0.6rem 0.7rem;
+        font-size: 0.9rem;
+        outline: none;
+        transition:
+          border-color 0.18s ease,
+          box-shadow 0.18s ease,
+          background-color 0.18s ease;
+        width: 100%;
+        -moz-appearance: textfield;
+      }
+
+      input[type="number"]::-webkit-outer-spin-button,
+      input[type="number"]::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+
+      input[type="number"]:focus {
+        border-color: var(--accent);
+        box-shadow:
+          0 0 0 1px var(--accent-soft),
+          0 0 0 4px rgba(56, 189, 248, 0.08);
+      }
+
+      .checkbox-row {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        margin: 0.75rem 0 1.2rem;
+      }
+
+      .checkbox-row input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        border-radius: 0.4rem;
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+
+      .checkbox-row label {
+        cursor: pointer;
+      }
+
+      .hint {
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-top: 0.15rem;
+      }
+
+      .actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+        margin-top: 1.1rem;
+      }
+
+      .btn-primary {
+        border-radius: 999px;
+        border: none;
+        background: linear-gradient(135deg, #38bdf8, #4f46e5);
+        color: #0b1120;
+        font-weight: 600;
+        padding: 0.6rem 1.4rem;
+        font-size: 0.9rem;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        box-shadow:
+          0 10px 30px rgba(56, 189, 248, 0.35),
+          0 0 0 1px rgba(15, 23, 42, 0.9);
+        transition:
+          transform 0.15s ease,
+          box-shadow 0.15s ease,
+          filter 0.15s ease;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.02);
+        box-shadow:
+          0 14px 40px rgba(56, 189, 248, 0.4),
+          0 0 0 1px rgba(15, 23, 42, 1);
+      }
+
+      .btn-primary:active {
+        transform: translateY(0);
+        box-shadow:
+          0 6px 18px rgba(56, 189, 248, 0.35),
+          0 0 0 1px rgba(15, 23, 42, 1);
+      }
+
+      .btn-primary span.dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: #0f172a;
+      }
+
+      .status {
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      .status.error {
+        color: var(--error);
+      }
+
+      .status.success {
+        color: #4ade80;
+      }
+
+      .side-panel {
+        border-radius: 1.2rem;
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        background:
+          radial-gradient(
+            circle at 10% 0%,
+            rgba(56, 189, 248, 0.18),
+            transparent 65%
+          ),
+          radial-gradient(
+            circle at 100% 120%,
+            rgba(59, 130, 246, 0.3),
+            transparent 65%
+          ),
+          rgba(15, 23, 42, 0.98);
+        padding: 1.4rem 1.3rem 1.3rem;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .side-panel::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          circle at 0% 0%,
+          rgba(15, 23, 42, 0.5),
+          transparent 55%
+        );
+        opacity: 0.9;
+      }
+
+      .side-inner {
+        position: relative;
+        z-index: 1;
+      }
+
+      .metric-label {
+        font-size: 0.8rem;
+        color: var(--muted);
+        margin-bottom: 0.4rem;
+      }
+
+      .score {
+        font-size: 2.4rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        display: flex;
+        align-items: baseline;
+        gap: 0.35rem;
+      }
+
+      .score span.unit {
+        font-size: 0.9rem;
+        color: var(--muted);
+        font-weight: 400;
+      }
+
+      .ring {
+        margin-top: 1.1rem;
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        border-radius: 1.2rem;
+        background: conic-gradient(
+          from 210deg,
+          var(--accent-strong) 0deg,
+          rgba(37, 99, 235, 0.6) 160deg,
+          rgba(15, 23, 42, 0.4) 240deg,
+          rgba(15, 23, 42, 0.9) 360deg
+        );
+        position: relative;
+        padding: 2px;
+      }
+
+      .ring-inner {
+        position: absolute;
+        inset: 3px;
+        border-radius: inherit;
+        background:
+          radial-gradient(
+            circle at 20% 0%,
+            rgba(56, 189, 248, 0.16),
+            transparent 60%
+          ),
+          radial-gradient(
+            circle at 100% 100%,
+            rgba(59, 130, 246, 0.2),
+            transparent 60%
+          ),
+          #020617;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 0.75rem 0.9rem;
+      }
+
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        font-size: 0.7rem;
+      }
+
+      .mini-pill {
+        padding: 0.15rem 0.6rem;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.5);
+        background-color: rgba(15, 23, 42, 0.9);
+      }
+
+      .legend {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-top: 0.6rem;
+        font-size: 0.7rem;
+        color: var(--muted);
+      }
+
+      .legend span.indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+      }
+
+      .legend span.indicator-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: var(--accent);
+      }
+
+      .footnote {
+        margin-top: 0.9rem;
+        font-size: 0.72rem;
+        color: var(--muted);
+        line-height: 1.4;
+      }
+
+      .footnote strong {
+        color: #e5e7eb;
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <div class="card">
+        <div class="card-inner">
+          <div class="pill">
+            <span class="pill-dot"></span>
+            Student ML · Live predictor UI
+          </div>
+
+          <div class="header-row">
+            <div class="title-block">
+              <h1>Student Performance Predictor</h1>
+              <p>
+                Enter a few key study habits and instantly estimate the
+                performance index produced by your model API at
+                <code>/api/predict/</code>.
+              </p>
+            </div>
+            <div class="badge-block">
+              <div class="badge">Backend: <span>Django + DRF</span></div>
+              <div class="badge">Model: <span>performance/model.pkl</span></div>
+            </div>
+          </div>
+
+          <div class="layout">
+            <form id="prediction-form">
+              <div class="field-grid">
+                <div class="field">
+                  <label for="hours_studied">
+                    Hours studied per day <span>*</span>
+                  </label>
+                  <input
+                    id="hours_studied"
+                    name="hours_studied"
+                    type="number"
+                    min="0"
+                    max="24"
+                    step="0.1"
+                    placeholder="e.g. 3.5"
+                    required
+                  />
+                  <p class="hint">
+                    Average focused study hours on a typical day.
+                  </p>
+                </div>
+
+                <div class="field">
+                  <label for="previous_scores">
+                    Previous exam score (0‑100) <span>*</span>
+                  </label>
+                  <input
+                    id="previous_scores"
+                    name="previous_scores"
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.1"
+                    placeholder="e.g. 78"
+                    required
+                  />
+                  <p class="hint">Most recent exam or test percentage.</p>
+                </div>
+
+                <div class="field">
+                  <label for="sleep_hours">
+                    Sleep hours per night <span>*</span>
+                  </label>
+                  <input
+                    id="sleep_hours"
+                    name="sleep_hours"
+                    type="number"
+                    min="0"
+                    max="24"
+                    step="0.1"
+                    placeholder="e.g. 7.5"
+                    required
+                  />
+                  <p class="hint">Average number of hours slept each night.</p>
+                </div>
+
+                <div class="field">
+                  <label for="sample_papers">
+                    Sample papers practiced <span>*</span>
+                  </label>
+                  <input
+                    id="sample_papers"
+                    name="sample_papers"
+                    type="number"
+                    min="0"
+                    step="1"
+                    placeholder="e.g. 5"
+                    required
+                  />
+                  <p class="hint">Count of full practice papers attempted.</p>
+                </div>
+              </div>
+
+              <div class="checkbox-row">
+                <input
+                  id="extracurricular"
+                  name="extracurricular"
+                  type="checkbox"
+                />
+                <label for="extracurricular">
+                  Participates in extracurricular activities
+                </label>
+              </div>
+
+              <div class="actions">
+                <button class="btn-primary" type="submit">
+                  <span class="dot"></span>
+                  Run prediction
+                </button>
+                <p id="status" class="status">
+                  Ready. Fill in the fields and click predict.
+                </p>
+              </div>
+            </form>
+
+            <aside class="side-panel" aria-live="polite">
+              <div class="side-inner">
+                <p class="metric-label">Predicted performance index</p>
+                <div class="score" id="score-display">
+                  <span id="score-value">– –</span>
+                  <span class="unit">/ 100</span>
+                </div>
+                <p id="category-label" class="hint" style="margin-top: 0.4rem">
+                  Student pattern classification will appear here.
+                </p>
+
+                <div class="ring">
+                  <div class="ring-inner">
+                    <div class="pill-row">
+                      <div class="mini-pill">Hours • Focus</div>
+                      <div class="mini-pill">Sleep • Recovery</div>
+                      <div class="mini-pill">Practice • Samples</div>
+                    </div>
+                    <div class="legend">
+                      <span class="indicator">
+                        <span class="indicator-dot"></span>
+                        Model output
+                      </span>
+                      <span>Lower &lt; 40 · Average 40‑70 · High 70+</span>
+                    </div>
+                  </div>
+                </div>
+
+                <p class="footnote">
+                  This UI sends a JSON POST request to
+                  <strong>/api/predict/</strong> using the same feature order as
+                  your backend: hours studied, previous scores, extracurricular
+                  flag, sleep hours, and sample papers.
+                </p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      async function predictPerformance(event) {
+        event.preventDefault();
+
+        const form = document.getElementById("prediction-form");
+        const statusEl = document.getElementById("status");
+        const scoreValueEl = document.getElementById("score-value");
+        const categoryLabelEl = document.getElementById("category-label");
+
+        const hours_studied = parseFloat(form.hours_studied.value);
+        const previous_scores = parseFloat(form.previous_scores.value);
+        const sleep_hours = parseFloat(form.sleep_hours.value);
+        const sample_papers = parseInt(form.sample_papers.value, 10);
+        const extracurricular = form.extracurricular.checked;
+
+        if (
+          Number.isNaN(hours_studied) ||
+          Number.isNaN(previous_scores) ||
+          Number.isNaN(sleep_hours) ||
+          Number.isNaN(sample_papers)
+        ) {
+          statusEl.textContent = "Please fill in all required numeric fields.";
+          statusEl.classList.remove("success");
+          statusEl.classList.add("error");
+          return;
+        }
+
+        // Frontend sanity validation to catch clearly abnormal / impossible values early
+        if (hours_studied <= 0) {
+          statusEl.textContent = "Hours studied must be greater than 0.";
+          statusEl.classList.remove("success");
+          statusEl.classList.add("error");
+          return;
+        }
+        if (sleep_hours <= 0 || sleep_hours > 14) {
+          statusEl.textContent =
+            "Sleep hours should be in a realistic range, e.g. between 1 and 14.";
+          statusEl.classList.remove("success");
+          statusEl.classList.add("error");
+          return;
+        }
+        if (previous_scores < 0 || previous_scores > 100) {
+          statusEl.textContent = "Previous scores must be between 0 and 100.";
+          statusEl.classList.remove("success");
+          statusEl.classList.add("error");
+          return;
+        }
+        if (sample_papers < 0) {
+          statusEl.textContent = "Sample papers cannot be negative.";
+          statusEl.classList.remove("success");
+          statusEl.classList.add("error");
+          return;
+        }
+
+        const payload = {
+          hours_studied,
+          previous_scores,
+          extracurricular,
+          sleep_hours,
+          sample_papers,
+        };
+
+        statusEl.textContent = "Predicting…";
+        statusEl.classList.remove("error", "success");
+        categoryLabelEl.textContent =
+          "Classifying pattern and fetching prediction…";
+
+        try {
+          const response = await fetch("/api/predict/", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(payload),
+          });
+
+          if (!response.ok) {
+            throw new Error("Request failed with status " + response.status);
+          }
+
+          const data = await response.json();
+
+          // Handle abnormal / filtered-out students
+          if (data.category && data.category !== "normal") {
+            scoreValueEl.textContent = "– –";
+            categoryLabelEl.textContent =
+              "Classified as " +
+              data.category +
+              (data.reason ? " · " + data.reason : "");
+            statusEl.textContent =
+              "Student marked as abnormal. Regression model is not applied.";
+            statusEl.classList.remove("success");
+            statusEl.classList.add("error");
+            return;
+          }
+
+          if (typeof data.predicted_performance_index === "number") {
+            scoreValueEl.textContent =
+              data.predicted_performance_index.toFixed(2);
+            categoryLabelEl.textContent =
+              (data.category ? "Classified as " + data.category + ". " : "") +
+              (data.reason || "");
+            statusEl.textContent = "Prediction updated from backend model.";
+            statusEl.classList.remove("error");
+            statusEl.classList.add("success");
+          } else if (data.error) {
+            statusEl.textContent = data.error;
+            statusEl.classList.remove("success");
+            statusEl.classList.add("error");
+            categoryLabelEl.textContent = "No prediction was returned.";
+          } else {
+            throw new Error("Unexpected response format from API.");
+          }
+        } catch (error) {
+          console.error(error);
+          statusEl.textContent =
+            "Could not fetch prediction. Make sure the Django server is running and /api/predict/ is reachable.";
+          statusEl.classList.remove("success");
+          statusEl.classList.add("error");
+        }
+      }
+
+      document
+        .getElementById("prediction-form")
+        .addEventListener("submit", predictPerformance);
+    </script>
+  </body>
+</html>
